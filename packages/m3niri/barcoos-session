@@ -39,8 +39,21 @@ input {
 KDL
 fi
 
+# Repara configs escritas por versiones anteriores, que usaban "#" como
+# comentario; KDL solo admite "//" y rompía todo el archivo.
+if grep -Fqx '# Integración de escritorio BarcoOS / M3Niri' "$NIRI_CONFIG"; then
+  sed -i 's|^# Integración de escritorio BarcoOS / M3Niri$|// Integración de escritorio BarcoOS / M3Niri|' "$NIRI_CONFIG"
+fi
+
 if ! grep -Fqx "$INCLUDE_LINE" "$NIRI_CONFIG"; then
-  printf '\n# Integración de escritorio BarcoOS / M3Niri\n%s\n' "$INCLUDE_LINE" >>"$NIRI_CONFIG"
+  printf '\n// Integración de escritorio BarcoOS / M3Niri\n%s\n' "$INCLUDE_LINE" >>"$NIRI_CONFIG"
+fi
+
+# Si la config no valida, dejamos el detalle en el log antes de arrancar.
+STATE_LOG="${XDG_STATE_HOME:-$HOME/.local/state}/barcoos-session.log"
+mkdir -p "$(dirname "$STATE_LOG")"
+if ! niri validate -c "$NIRI_CONFIG" >>"$STATE_LOG" 2>&1; then
+  echo "BarcoOS: la configuración de niri tiene errores; detalle en $STATE_LOG" >&2
 fi
 
 export XDG_CURRENT_DESKTOP="BarcoOS: niri"
