@@ -63,9 +63,9 @@ Item {
         width: 306
         height: content.implicitHeight + 32
         radius: 32
-        color: Theme.alpha(Theme.surfaceContainerHigh, 0.98)
+        color: Theme.glass
         border.width: 1
-        border.color: Theme.alpha(Theme.outlineVariant, 0.4)
+        border.color: Theme.glassBorder
         opacity: 0
         scale: 0.96
         transformOrigin: Item.Center

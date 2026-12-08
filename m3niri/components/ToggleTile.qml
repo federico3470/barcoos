@@ -15,11 +15,11 @@ Rectangle {
 
     implicitHeight: 78
     radius: 24
-    color: root.active ? Theme.primaryContainer : Theme.surfaceContainerHigh
+    color: root.active ? Theme.primaryContainer : Theme.alpha(Theme.surfaceContainerHigh, 0.5)
     border.width: 1
     border.color: root.active
         ? Theme.alpha(Theme.primary, 0.22)
-        : Theme.alpha(Theme.outlineVariant, 0.28)
+        : Theme.glassBorder
 
     readonly property color fg: root.active
         ? Theme.onPrimaryContainer : Theme.onSurface

@@ -13,9 +13,9 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: row.implicitWidth + 10
     radius: 18
-    color: Theme.alpha(Theme.surfaceContainer, 0.92)
+    color: Theme.glass
     border.width: 1
-    border.color: Theme.alpha(Theme.outlineVariant, 0.3)
+    border.color: Theme.glassBorder
 
     Row {
         id: row

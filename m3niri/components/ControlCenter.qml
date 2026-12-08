@@ -42,9 +42,9 @@ Item {
         width: root.cardWidth
         height: content.implicitHeight + 36
         radius: 30
-        color: Theme.alpha(Theme.surfaceContainerHigh, 0.98)
+        color: Theme.glass
         border.width: 1
-        border.color: Theme.alpha(Theme.outlineVariant, 0.4)
+        border.color: Theme.glassBorder
         opacity: 0
         scale: 0.97
         transformOrigin: Item.Center

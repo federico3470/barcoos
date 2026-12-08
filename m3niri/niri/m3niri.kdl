@@ -13,9 +13,8 @@
 // Arranca la shell con la sesión de niri.
 spawn-at-startup "qs" "-c" "m3niri"
 
-// Fondo de pantalla opcional gestionado por M3Niri (swaybg).
-// Requiere haber ejecutado antes: m3niri-wallpaper /ruta/a/tu/fondo.jpg
-// spawn-at-startup "sh" "-c" "command -v m3niri-wallpaper >/dev/null && m3niri-wallpaper --restore"
+// Fondo de pantalla: restaura el último elegido o aplica el de BarcoOS.
+spawn-at-startup "sh" "-c" "command -v m3niri-wallpaper >/dev/null && (m3niri-wallpaper --restore || m3niri-wallpaper /usr/share/barcoos/wallpaper.png)"
 
 binds {
     // ---------------------------------------------------------- interfaz

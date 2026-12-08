@@ -15,9 +15,9 @@ Rectangle {
     implicitHeight: 30
     implicitWidth: chipRow.implicitWidth + 22
     radius: 15
-    color: root.active ? Theme.alpha(Theme.primary, 0.24) : Theme.surfaceContainerHigh
+    color: root.active ? Theme.alpha(Theme.primary, 0.24) : Theme.alpha(Theme.surfaceContainerHigh, 0.5)
     border.width: 1
-    border.color: root.active ? Theme.alpha(Theme.primary, 0.5) : "transparent"
+    border.color: root.active ? Theme.alpha(Theme.primary, 0.5) : Theme.glassBorder
 
     Behavior on color {
         ColorAnimation { duration: 160 }

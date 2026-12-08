@@ -14,9 +14,9 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + 24
     radius: 24
-    color: Theme.alpha(Theme.surfaceContainerHigh, 0.99)
+    color: Theme.glassStrong
     border.width: 1
-    border.color: Theme.alpha(Theme.outlineVariant, 0.4)
+    border.color: Theme.glassBorder
     clip: true
 
     MouseArea {

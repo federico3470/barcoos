@@ -8,9 +8,9 @@ Rectangle {
     implicitWidth: 320
     implicitHeight: 62
     radius: 31
-    color: Theme.alpha(Theme.surfaceContainerHighest, 0.98)
+    color: Theme.glassStrong
     border.width: 1
-    border.color: Theme.alpha(Theme.outlineVariant, 0.45)
+    border.color: Theme.glassBorder
     opacity: 0
     scale: 0.94
     transformOrigin: Item.Center

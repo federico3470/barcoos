@@ -13,9 +13,9 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: buttonLabel.implicitWidth + 30
     radius: 18
-    color: root.primary ? Theme.primary : Theme.surfaceContainerHigh
+    color: root.primary ? Theme.primary : Theme.alpha(Theme.surfaceContainerHigh, 0.55)
     border.width: 1
-    border.color: root.primary ? Theme.primary : Theme.alpha(Theme.outlineVariant, 0.35)
+    border.color: root.primary ? Theme.primary : Theme.glassBorder
 
     scale: mouse.containsMouse ? 1.03 : 1.0
     Behavior on scale {

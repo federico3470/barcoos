@@ -15,11 +15,19 @@ Rectangle {
     implicitHeight: 36
     implicitWidth: row.implicitWidth + 34
     radius: 18
-    color: root.open ? Qt.rgba(0.05, 0.055, 0.07, 0.97)
-                     : Qt.rgba(0.055, 0.06, 0.075, 0.92)
+    color: "transparent"
     border.width: 1
-    border.color: root.open ? Theme.alpha(Theme.primary, 0.55)
-                            : Qt.rgba(1, 1, 1, 0.09)
+    border.color: root.open ? Theme.alpha(Theme.primary, 0.55) : Theme.glassBorder
+    gradient: Gradient {
+        GradientStop {
+            position: 0.0
+            color: root.open
+                ? Qt.rgba(Theme.glassTop.r, Theme.glassTop.g, Theme.glassTop.b,
+                          Math.min(1, Theme.glassTop.a + 0.1))
+                : Theme.glassTop
+        }
+        GradientStop { position: 1.0; color: Theme.glassBottom }
+    }
 
     Behavior on implicitWidth {
         NumberAnimation { duration: 260; easing.type: Easing.OutCubic }
@@ -39,6 +47,23 @@ Rectangle {
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
+    }
+
+    Rectangle {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.topMargin: 1
+        anchors.leftMargin: 14
+        anchors.rightMargin: 14
+        height: 1
+        radius: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.5; color: Theme.glassSheen }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
     }
 
     RowLayout {

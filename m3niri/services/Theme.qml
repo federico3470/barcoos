@@ -272,6 +272,27 @@ Singleton {
     readonly property color inversePrimary: s.inverse_primary
     readonly property color scrim: s.scrim
 
+    // ------------------------------------------------------ liquid glass
+    // Superficies translúcidas de vidrio ahumado; se adaptan al tema.
+    readonly property color glassTop: darkMode
+        ? Qt.rgba(0.125, 0.145, 0.185, 0.82)
+        : Qt.rgba(1.0, 1.0, 1.0, 0.74)
+    readonly property color glassBottom: darkMode
+        ? Qt.rgba(0.035, 0.045, 0.065, 0.88)
+        : Qt.rgba(0.92, 0.94, 0.99, 0.66)
+    readonly property color glass: darkMode
+        ? Qt.rgba(0.055, 0.07, 0.095, 0.68)
+        : Qt.rgba(0.97, 0.975, 1.0, 0.62)
+    readonly property color glassStrong: darkMode
+        ? Qt.rgba(0.045, 0.055, 0.08, 0.88)
+        : Qt.rgba(0.985, 0.99, 1.0, 0.86)
+    readonly property color glassBorder: darkMode
+        ? Qt.rgba(1, 1, 1, 0.14)
+        : Qt.rgba(1, 1, 1, 0.75)
+    readonly property color glassSheen: darkMode
+        ? Qt.rgba(1, 1, 1, 0.18)
+        : Qt.rgba(1, 1, 1, 0.85)
+
     readonly property string fontFamily: "Google Sans Flex"
     readonly property string iconFont: "Material Symbols Rounded"
 

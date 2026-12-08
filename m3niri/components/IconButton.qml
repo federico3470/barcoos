@@ -22,7 +22,7 @@ Item {
 
     readonly property bool hovered: mouse.containsMouse
     readonly property color bgColor: (root.active || root.accent)
-        ? Theme.primary : Theme.surfaceContainerHigh
+        ? Theme.primary : Theme.alpha(Theme.surfaceContainerHigh, 0.55)
     readonly property color fgColor: (root.active || root.accent)
         ? Theme.onPrimary : Theme.onSurface
 

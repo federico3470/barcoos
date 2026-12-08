@@ -10,9 +10,9 @@ Rectangle {
 
     implicitHeight: 78
     radius: 24
-    color: Theme.surfaceContainerHigh
+    color: Theme.alpha(Theme.surfaceContainerHigh, 0.5)
     border.width: 1
-    border.color: Theme.alpha(Theme.outlineVariant, 0.3)
+    border.color: Theme.glassBorder
 
     readonly property string artSource: {
         if (!player || !player.artUrl)

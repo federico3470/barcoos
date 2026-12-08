@@ -85,9 +85,14 @@ Item {
         width: parent.width
         height: 404
         radius: 30
-        color: Theme.alpha(Theme.surfaceContainerLow, 0.97)
+        color: "transparent"
         border.width: 1
-        border.color: Theme.alpha(Theme.outlineVariant, 0.3)
+        border.color: Theme.glassBorder
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Theme.glassTop }
+            GradientStop { position: 0.45; color: Theme.glass }
+            GradientStop { position: 1.0; color: Theme.glassBottom }
+        }
 
         property real rise: 12
         transform: Translate { y: card.rise }
@@ -113,6 +118,23 @@ Item {
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.05) }
                 GradientStop { position: 0.4; color: "transparent" }
+            }
+        }
+
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.topMargin: 1
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
+            height: 1
+            radius: 1
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.5; color: Theme.glassSheen }
+                GradientStop { position: 1.0; color: "transparent" }
             }
         }
 
