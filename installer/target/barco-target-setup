@@ -189,18 +189,24 @@ if [ -n "$virt" ] && [ "$virt" != "none" ]; then
 fi
 
 # --- 5b. Arranque dentro de máquinas virtuales -----------------------------
-# Los discos virtio no aparecen como /dev/sdX; el initramfs necesita sus
-# módulos para montar la raíz antes de cargar el resto del sistema.
-MKINITCPIO=/etc/mkinitcpio.conf
-if [ -f "$MKINITCPIO" ] && ! grep -q 'virtio_blk' "$MKINITCPIO"; then
-    virtio="virtio virtio_pci virtio_blk virtio_scsi virtio_net virtio_console"
-    if grep -q '^MODULES=(' "$MKINITCPIO"; then
-        sed -i "s/^MODULES=(\(.*\))$/MODULES=($virtio \1)/" "$MKINITCPIO"
-        log "Módulos virtio añadidos al initramfs."
-    else
-        printf '\nMODULES=(%s)\n' "$virtio" >>"$MKINITCPIO"
-        warn "No se encontró la línea MODULES= en mkinitcpio.conf; se añadió al final."
+# Los discos virtio no aparecen como /dev/sdX. Solo se añaden módulos que
+# existen como archivo: en kernels actuales virtio y virtio_pci están
+# integrados en el kernel y nombrarlos en MODULES deja el build con errores.
+VIRTIO_CONF=/etc/mkinitcpio.conf.d/barcoos-virtio.conf
+virtio=""
+for module in virtio_pci virtio_blk virtio_scsi virtio_net virtio_console; do
+    if find /usr/lib/modules -name "$module.ko*" -print -quit 2>/dev/null | grep -q .; then
+        virtio="$virtio $module"
     fi
+done
+virtio="${virtio# }"
+install -d /etc/mkinitcpio.conf.d
+if [ -n "$virtio" ]; then
+    printf 'MODULES+=(%s)\n' "$virtio" >"$VIRTIO_CONF"
+    log "Módulos virtio para el initramfs: $virtio"
+else
+    rm -f "$VIRTIO_CONF"
+    log "Soporte virtio integrado en el kernel; no se añaden módulos."
 fi
 
 # --- 6. Limpieza del entorno de instalación --------------------------------
