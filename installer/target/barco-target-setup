@@ -38,8 +38,8 @@ if [ ! -s /etc/resolv.conf ]; then
 fi
 
 # --- 3. Paquetes exclusivos del live --------------------------------------
-# Xorg, xinit y xf86-input-libinput se conservan para que un shell X11 pueda
-# integrarse después. Solo se elimina la parafernalia exclusiva del live.
+# El instalador gráfico vive en X11; la sesión final es Wayland (niri), así
+# que aquí se retira todo ese entorno de arranque junto al instalador.
 live_only=(
     calamares
     ckbcomp
@@ -144,6 +144,32 @@ if ((${#PENDING[@]})); then
         printf '\nInstálalos cuando tengas conexión con:\n'
         printf '  sudo pacman -S --needed %s\n' "${PENDING[*]}"
     } > /etc/barcoos/LEEME-software-pendiente.txt
+fi
+
+# --- 4b. Comprobación de actualizaciones al finalizar ----------------------
+# La página final de Calamares no admite botones propios, así que dejamos el
+# resultado de la búsqueda en un informe que la isla muestra tras el primer
+# arranque. Nunca aborta la instalación.
+if command -v checkupdates >/dev/null 2>&1 \
+    && compgen -G '/var/lib/pacman/sync/*.db' >/dev/null; then
+    if upd=$(checkupdates 2>/dev/null); then
+        {
+            printf 'Actualizaciones disponibles al terminar la instalación:\n\n'
+            printf '%s\n' "$upd"
+            printf '\nActualiza con: sudo pacman -Syu\n'
+        } > /etc/barcoos/actualizaciones.txt
+        log "Actualizaciones pendientes al finalizar: $(printf '%s\n' "$upd" | wc -l)"
+    else
+        rc=$?
+        if [ "$rc" -eq 2 ]; then
+            rm -f /etc/barcoos/actualizaciones.txt
+            log "Sistema al día al finalizar la instalación."
+        else
+            warn "No se pudo comprobar si hay actualizaciones al finalizar."
+        fi
+    fi
+else
+    log "Sin base de datos de paquetes sincronizada; se omite la comprobación final."
 fi
 
 # --- 5. Servicios y red ----------------------------------------------------

@@ -47,6 +47,13 @@ Item {
     readonly property string updateLabel: Sys.updatesPending > 0
         ? "Actualizar (" + Sys.updatesPending + ")"
         : "Actualizar"
+    readonly property string checkLabel: Sys.checkingUpdates
+        ? "Buscando…"
+        : Sys.updatesPending === 0
+            ? "Todo al día"
+            : Sys.updatesPending > 0
+                ? "Buscar de nuevo"
+                : "Buscar actualizaciones"
 
     property string pendingPower: ""
 
@@ -584,6 +591,20 @@ Item {
                                     primary: Sys.updatesPending !== 0
                                     onClicked: Sys.updateSystem()
                                 }
+
+                                Item { Layout.fillWidth: true }
+
+                                IslandChip {
+                                    glyph: "sync"
+                                    label: root.checkLabel
+                                    active: Sys.checkingUpdates
+                                    onClicked: Sys.checkUpdates()
+                                }
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
 
                                 Item { Layout.fillWidth: true }
 
