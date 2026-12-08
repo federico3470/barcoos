@@ -1,0 +1,15 @@
+#!/bin/sh
+# Aplica la identidad de BarcoOS sobre los archivos que pertenecen a filesystem.
+set -e
+
+install -Dm644 /usr/share/barcoos/os-release /usr/lib/os-release
+install -Dm644 /usr/share/barcoos/issue /etc/issue
+install -Dm644 /usr/share/barcoos/motd /etc/motd
+
+# En Arch Linux /etc/os-release es un enlace simbólico a /usr/lib/os-release.
+# Si existe como archivo normal (o como enlace roto), se reemplaza para que
+# apunte a la identidad de BarcoOS.
+if [ ! -L /etc/os-release ] || [ ! -e /etc/os-release ]; then
+    rm -f /etc/os-release
+    ln -s ../usr/lib/os-release /etc/os-release
+fi

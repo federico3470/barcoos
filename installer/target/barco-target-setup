@@ -1,0 +1,243 @@
+#!/bin/bash
+# Configuración final del sistema BarcoOS instalado.
+# Calamares lo ejecuta dentro del sistema destino mediante shellprocess.
+set -u
+
+LOG=/var/log/barcoos-postinstall.log
+SOFTWARE="${BARCO_SOFTWARE:-}"
+# Solo se aceptan identificadores conocidos separados por comas; nunca se
+# interpreta texto libre como orden de shell.
+SOFTWARE=$(printf '%s' "$SOFTWARE" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z,')
+WARNINGS=0
+PENDING=()
+
+mkdir -p /var/log /etc/barcoos
+: >"$LOG"
+exec >>"$LOG" 2>&1
+
+log()  { printf '[barcoos] %s\n' "$*"; }
+warn() { printf '[barcoos] AVISO: %s\n' "$*"; WARNINGS=$((WARNINGS + 1)); }
+die()  { printf '[barcoos] ERROR: %s\n' "$*"; exit 1; }
+
+log "Inicio: $(date -Is)"
+log "Selección de software: ${SOFTWARE:-<ninguna>}"
+
+# --- 1. Configuración limpia de pacman -------------------------------------
+if [ ! -f /usr/share/barcoos/target/pacman.conf ]; then
+    die "Falta /usr/share/barcoos/target/pacman.conf"
+fi
+install -Dm644 /usr/share/barcoos/target/pacman.conf /etc/pacman.conf
+log "pacman.conf limpio instalado."
+
+# --- 2. Red para la fase de postinstalación -------------------------------
+# Calamares copia la configuración DNS del live antes de este script. Si no
+# llegó, dejamos un valor de emergencia para poder sincronizar los repos.
+if [ ! -s /etc/resolv.conf ]; then
+    printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' >/etc/resolv.conf
+    warn "No se recibió la configuración DNS del live; se usó DNS público."
+fi
+
+# --- 3. Paquetes exclusivos del live --------------------------------------
+# Xorg, xinit y xf86-input-libinput se conservan para que un shell X11 pueda
+# integrarse después. Solo se elimina la parafernalia exclusiva del live.
+live_only=(
+    calamares
+    ckbcomp
+    openbox
+    xterm
+    xorg-xmessage
+    xorg-server
+    xorg-xinit
+    xorg-xset
+    xorg-xsetroot
+    xorg-setxkbmap
+    xf86-input-libinput
+    mkinitcpio-archiso
+    arch-install-scripts
+    squashfs-tools
+    rsync
+    partclone
+)
+
+present=()
+for pkg in "${live_only[@]}"; do
+    if pacman -Qq "$pkg" >/dev/null 2>&1; then
+        present+=("$pkg")
+    fi
+done
+
+if ((${#present[@]})); then
+    log "Eliminando paquetes exclusivos del live: ${present[*]}"
+    if ! pacman -Rns --noconfirm "${present[@]}"; then
+        warn "No se pudieron eliminar todos los paquetes del live."
+    fi
+fi
+
+# Elimina dependencias que ya no necesita ningún paquete instalado.
+mapfile -t orphans < <(pacman -Qtdq 2>/dev/null || true)
+if ((${#orphans[@]})); then
+    log "Eliminando huérfanos: ${orphans[*]}"
+    pacman -Rns --noconfirm "${orphans[@]}" || warn "No se pudieron eliminar todos los huérfanos."
+fi
+
+# --- 4. Software opcional elegido en el instalador -------------------------
+pkgs=()
+if [ -n "$SOFTWARE" ]; then
+    IFS=',' read -r -a ids <<<"$SOFTWARE"
+    for id in "${ids[@]}"; do
+        case "$id" in
+            oficina)
+                pkgs+=(libreoffice-fresh libreoffice-fresh-es hunspell-es_es mythes-es hyphen-es)
+                ;;
+            multimedia)
+                pkgs+=(vlc ffmpeg yt-dlp)
+                ;;
+            diseno)
+                pkgs+=(gimp inkscape krita)
+                ;;
+            desarrollo)
+                pkgs+=(git base-devel code)
+                ;;
+            educacion)
+                pkgs+=(gcompris-qt)
+                ;;
+            impresion)
+                pkgs+=(cups cups-pdf system-config-printer)
+                ;;
+            *)
+                warn "Selección de software desconocida: $id"
+                ;;
+        esac
+    done
+fi
+
+if ((${#pkgs[@]})); then
+    # Inicializa el llavero del sistema destino si el live no lo copió.
+    if [ ! -s /etc/pacman.d/gnupg/trustdb.gpg ]; then
+        log "Inicializando el llavero de pacman en el sistema destino."
+        pacman-key --init || warn "No se pudo inicializar el llavero de pacman."
+        pacman-key --populate archlinux || warn "No se pudieron importar las claves de Arch Linux."
+    fi
+
+    # Un sistema recién instalado puede tener paquetes algo anteriores a los
+    # repositorios. Actualizamos primero para no dejar una actualización parcial.
+    log "Actualizando la base instalada antes de añadir software opcional."
+    if pacman -Syu --noconfirm --disable-download-timeout; then
+        log "Instalando software opcional: ${pkgs[*]}"
+        if ! pacman -S --needed --noconfirm --disable-download-timeout "${pkgs[@]}"; then
+            warn "No se instaló todo el software opcional. Revisa la red y ejecuta pacman -S."
+            PENDING+=("${pkgs[@]}")
+        fi
+    else
+        warn "No se pudo actualizar el sistema. Se omite el software opcional."
+        PENDING+=("${pkgs[@]}")
+    fi
+else
+    log "Sin software opcional que instalar."
+fi
+
+if ((${#PENDING[@]})); then
+    printf '%s\n' "${PENDING[@]}" > /etc/barcoos/software-pendiente.txt
+    {
+        printf 'Quedaron pendientes estos paquetes:\n\n'
+        printf '  %s\n' "${PENDING[@]}"
+        printf '\nInstálalos cuando tengas conexión con:\n'
+        printf '  sudo pacman -S --needed %s\n' "${PENDING[*]}"
+    } > /etc/barcoos/LEEME-software-pendiente.txt
+fi
+
+# --- 5. Servicios y red ----------------------------------------------------
+# Habilita resolución DNS y NetworkManager para el primer arranque.
+ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+
+systemctl enable NetworkManager.service >/dev/null 2>&1 || warn "No se pudo habilitar NetworkManager."
+if [ -f /usr/share/barcoos/greetd-config.toml ]; then
+    mkdir -p /etc/greetd
+    if [ ! -f /etc/greetd/config.toml ] \
+        || grep -Fq 'agreety --cmd /bin/sh' /etc/greetd/config.toml; then
+        install -Dm644 /usr/share/barcoos/greetd-config.toml /etc/greetd/config.toml
+        log "Configuración inicial de greetd aplicada."
+    else
+        warn "Se conservó una configuración personalizada de greetd; verifica que inicie /usr/bin/barcoos-session."
+    fi
+fi
+systemctl enable greetd.service >/dev/null 2>&1 || warn "No se pudo habilitar el inicio de sesión gráfico (greetd)."
+systemctl enable systemd-resolved.service >/dev/null 2>&1 || warn "No se pudo habilitar systemd-resolved."
+systemctl enable systemd-timesyncd.service >/dev/null 2>&1 || true
+systemctl enable fstrim.timer >/dev/null 2>&1 || true
+systemctl disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service >/dev/null 2>&1 || true
+
+if pacman -Qq bluez >/dev/null 2>&1; then
+    systemctl enable bluetooth.service >/dev/null 2>&1 || true
+fi
+if pacman -Qq cups >/dev/null 2>&1; then
+    systemctl enable cups.service >/dev/null 2>&1 || true
+fi
+if pacman -Qq power-profiles-daemon >/dev/null 2>&1; then
+    systemctl enable power-profiles-daemon.service >/dev/null 2>&1 || true
+fi
+
+# Integración con máquinas virtuales: agentes y servicios opcionales.
+virt=$(systemd-detect-virt --vm 2>/dev/null || true)
+if [ -n "$virt" ] && [ "$virt" != "none" ]; then
+    log "Máquina virtual detectada: $virt"
+    for unit in qemu-guest-agent.service spice-vdagentd.service vmtoolsd.service vboxservice.service; do
+        if systemctl cat "$unit" >/dev/null 2>&1; then
+            systemctl enable "$unit" >/dev/null 2>&1 || true
+        fi
+    done
+fi
+
+# --- 5b. Arranque dentro de máquinas virtuales -----------------------------
+# Los discos virtio no aparecen como /dev/sdX; el initramfs necesita sus
+# módulos para montar la raíz antes de cargar el resto del sistema.
+MKINITCPIO=/etc/mkinitcpio.conf
+if [ -f "$MKINITCPIO" ] && ! grep -q 'virtio_blk' "$MKINITCPIO"; then
+    virtio="virtio virtio_pci virtio_blk virtio_scsi virtio_net virtio_console"
+    if grep -q '^MODULES=(' "$MKINITCPIO"; then
+        sed -i "s/^MODULES=(\(.*\))$/MODULES=($virtio \1)/" "$MKINITCPIO"
+        log "Módulos virtio añadidos al initramfs."
+    else
+        printf '\nMODULES=(%s)\n' "$virtio" >>"$MKINITCPIO"
+        warn "No se encontró la línea MODULES= en mkinitcpio.conf; se añadió al final."
+    fi
+fi
+
+# --- 6. Limpieza del entorno de instalación --------------------------------
+rm -rf /etc/calamares
+rm -rf /usr/share/calamares
+rm -rf /etc/xdg/openbox
+rm -rf /root/.config/openbox
+rm -rf /etc/systemd/system/getty@tty1.service.d
+rm -f /etc/mkinitcpio.conf.d/archiso.conf
+rm -f /usr/local/bin/barco-live-installer
+rm -f /usr/local/bin/barco-network
+rm -f /root/.bash_profile
+rm -f /root/.xinitrc
+rm -f /root/.bash_history
+rm -rf /root/.cache
+rm -rf /root/.local
+rm -rf /usr/share/barcoos/target
+rm -rf /var/cache/pacman/pkg/*
+rm -rf /var/log/barco-installer.log /var/log/barco-openbox.log
+
+# Restaura la identidad de BarcoOS después de posibles actualizaciones.
+if [ -x /usr/share/barcoos/apply ]; then
+    /usr/share/barcoos/apply || warn "No se pudo aplicar la identidad de BarcoOS."
+fi
+
+# La configuración DNS simbólica se aplica al final; durante la instalación
+# usamos el archivo copiado desde el live.
+ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+
+if ((WARNINGS > 0)); then
+    printf 'La instalación terminó con %d aviso(s). Revisa %s\n' "$WARNINGS" "$LOG" \
+        > /etc/barcoos/instalacion-avisos.txt
+    log "Fin con $WARNINGS aviso(s)."
+else
+    log "Fin sin avisos."
+fi
+
+# Este script ya no es necesario en el sistema instalado.
+rm -f /usr/local/bin/barco-target-setup
+exit 0

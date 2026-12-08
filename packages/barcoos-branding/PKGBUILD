@@ -1,0 +1,32 @@
+# Maintainer: BarcoOS Project
+pkgname=barcoos-branding
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Identidad visual y archivos de distribución de BarcoOS"
+arch=('any')
+url="https://barcoos.org/"
+license=('MIT')
+depends=('coreutils')
+install=barcoos-branding.install
+options=('!strip')
+
+package() {
+  local src="$startdir/../../branding"
+  local lic="$startdir/../../LICENSE"
+
+  install -Dm644 "$src/os-release" "$pkgdir/usr/share/barcoos/os-release"
+  install -Dm644 "$src/issue" "$pkgdir/usr/share/barcoos/issue"
+  install -Dm644 "$src/motd" "$pkgdir/usr/share/barcoos/motd"
+  install -Dm755 "$src/apply" "$pkgdir/usr/share/barcoos/apply"
+
+  install -Dm644 "$src/wallpaper.png" "$pkgdir/usr/share/barcoos/wallpaper.png"
+  install -Dm644 "$src/logo.png" "$pkgdir/usr/share/barcoos/logo.png"
+  install -Dm644 "$src/icon.png" "$pkgdir/usr/share/barcoos/icon.png"
+  install -Dm644 "$src/logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/barcoos-logo.svg"
+  install -Dm644 "$src/icon.png" "$pkgdir/usr/share/pixmaps/barcoos-logo.png"
+
+  install -Dm644 "$startdir/99-barcoos-os-release.hook" \
+    "$pkgdir/usr/share/libalpm/hooks/99-barcoos-os-release.hook"
+
+  install -Dm644 "$lic" "$pkgdir/usr/share/licenses/barcoos-branding/LICENSE"
+}

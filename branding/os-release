@@ -1,0 +1,14 @@
+NAME="BarcoOS"
+PRETTY_NAME="BarcoOS 1.0"
+ID=barcoos
+ID_LIKE=arch
+BUILD_ID=rolling
+VERSION_ID=1.0
+VERSION="1.0 (Marea)"
+VERSION_CODENAME=marea
+ANSI_COLOR="38;2;22;166;161"
+HOME_URL="https://barcoos.org/"
+DOCUMENTATION_URL="https://barcoos.org/docs/"
+SUPPORT_URL="https://barcoos.org/soporte/"
+BUG_REPORT_URL="https://barcoos.org/errores/"
+LOGO=barcoos-logo

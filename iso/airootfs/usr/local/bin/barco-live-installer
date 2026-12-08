@@ -1,0 +1,97 @@
+#!/bin/bash
+# Lanza Calamares en el medio live y ofrece opciones si el instalador termina.
+set -u
+
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+LOG=/var/log/barco-installer.log
+export LANG="es_ES.UTF-8"
+export LANGUAGE="es"
+export LC_ALL="es_ES.UTF-8"
+export QT_QUICK_BACKEND="software"
+export QT_XCB_GL_INTEGRATION="none"
+export LIBGL_ALWAYS_SOFTWARE="1"
+export QT_AUTO_SCREEN_SCALE_FACTOR="1"
+
+mkdir -p /var/log
+: >"$LOG"
+
+mkdir -p /run/systemd/resolve
+ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
+systemctl start systemd-resolved.service >/dev/null 2>&1 || true
+systemctl start NetworkManager.service >/dev/null 2>&1 || true
+
+message() {
+    local texto="$1"
+    local defecto="${2:-Reiniciar}"
+    if command -v xmessage >/dev/null 2>&1; then
+        xmessage -center -default "$defecto" \
+            -buttons "Reiniciar:0,Apagar:1,Consola:2,Reintentar:3,Salir:4" \
+            "$texto"
+        return
+    fi
+    # Sin xmessage (o sin X), al menos deja el mensaje en la terminal del live.
+    printf '\n%s\n' "$texto" >&2
+    read -r -p "Pulsa Intro para reiniciar, escribe c y Intro para consola: " answer || answer=""
+    case "$answer" in
+        c|C) return 2 ;;
+        *) return 0 ;;
+    esac
+}
+
+run_installer() {
+    local status
+
+    if [ ! -x /usr/bin/calamares ]; then
+        message "No se encontró Calamares.\n\nRevisa el registro: $LOG" "Salir"
+        return 2
+    fi
+
+    printf '\n===== %s =====\n' "$(date -Is)" >>"$LOG"
+    printf 'PATH=%s\n' "$PATH" >>"$LOG"
+    for cmd in calamares tee xmessage xterm; do
+        printf 'command -v %s: %s\n' "$cmd" "$(command -v "$cmd" 2>/dev/null || echo '<falta>')" >>"$LOG"
+    done
+
+    set -o pipefail
+    /usr/bin/calamares -d 2>&1 | tee -a "$LOG"
+    status=${PIPESTATUS[0]}
+    return "$status"
+}
+
+while true; do
+    run_installer
+    status=$?
+
+    if [ "$status" -eq 0 ]; then
+        texto="La instalación de BarcoOS terminó correctamente.
+
+Puedes reiniciar y retirar el medio de instalación.
+
+Registro: $LOG"
+        defecto="Reiniciar"
+    elif [ "$status" -eq 127 ]; then
+        texto="El instalador no pudo ejecutarse: falta un comando o un intérprete (código 127).
+
+Abre una consola y revisa $LOG.
+Comprueba que existan: calamares, python3 y las bibliotecas Qt del medio."
+        defecto="Consola"
+    else
+        texto="El instalador terminó con código $status.
+
+Puedes reintentar, abrir una consola para revisar el registro
+($LOG) o reiniciar el equipo."
+        defecto="Reintentar"
+    fi
+
+    message "$texto" "$defecto"
+    case $? in
+        0) systemctl reboot ;;
+        1) systemctl poweroff ;;
+        2)
+            xterm -fa Monospace -fs 11 -T "Consola BarcoOS" -e bash -l || true
+            ;;
+        3) continue ;;
+        *) break ;;
+    esac
+done

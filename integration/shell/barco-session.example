@@ -1,0 +1,17 @@
+#!/bin/sh
+# Lanzador de sesión de ejemplo para un shell X11.
+# Instálalo como /usr/bin/barco-session desde tu PKGBUILD.
+set -eu
+
+# Teclado español por defecto; cámbialo si tu shell lo gestiona.
+setxkbmap es 2>/dev/null || true
+
+# Fondo de la marca.
+xsetroot -solid "#071a2b" 2>/dev/null || true
+
+# Recursos propios del shell.
+export BARCO_SHELL_DATA="${BARCO_SHELL_DATA:-/usr/share/barco-shell}"
+export XDG_CURRENT_DESKTOP="BarcoShell"
+export XDG_SESSION_DESKTOP="BarcoShell"
+
+exec /usr/bin/barco-shell "$@"

@@ -1,0 +1,56 @@
+// M3Niri — integración con el compositor niri.
+//
+// Incluye este archivo desde ~/.config/niri/config.kdl usando una ruta
+// absoluta (el include existe desde niri 25.11; la expansión de ~ en rutas
+// incluidas llegó en 26.04):
+//
+//     include "/home/TU_USUARIO/.config/m3niri/m3niri.kdl"
+//
+// o copia a mano los bloques que necesites. Si ya usas Mod+D para abrir
+// otro lanzador, comenta esa línea de tu configuración para evitar que
+// niri avise de un atajo duplicado.
+
+// Arranca la shell con la sesión de niri.
+spawn-at-startup "qs" "-c" "m3niri"
+
+// Fondo de pantalla opcional gestionado por M3Niri (swaybg).
+// Requiere haber ejecutado antes: m3niri-wallpaper /ruta/a/tu/fondo.jpg
+// spawn-at-startup "sh" "-c" "command -v m3niri-wallpaper >/dev/null && m3niri-wallpaper --restore"
+
+binds {
+    // ---------------------------------------------------------- interfaz
+    Mod+D hotkey-overlay-title="M3Niri: lanzador" {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "toggleLauncher";
+    }
+    Mod+Shift+C hotkey-overlay-title="M3Niri: centro de control" {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "toggleControlCenter";
+    }
+    Mod+Shift+Escape hotkey-overlay-title="M3Niri: menú de energía" {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "togglePower";
+    }
+    Mod+I hotkey-overlay-title="M3Niri: isla dinámica" {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "toggleIsland";
+    }
+    Mod+Shift+T hotkey-overlay-title="M3Niri: claro/oscuro" {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "toggleTheme";
+    }
+
+    // ------------------------------------------------------------- audio
+    XF86AudioRaiseVolume allow-when-locked=true {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "volumeUp";
+    }
+    XF86AudioLowerVolume allow-when-locked=true {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "volumeDown";
+    }
+    XF86AudioMute allow-when-locked=true {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "mute";
+    }
+
+    // --------------------------------------------------------- brillo
+    XF86MonBrightnessUp allow-when-locked=true {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "brightnessUp";
+    }
+    XF86MonBrightnessDown allow-when-locked=true {
+        spawn "qs" "-c" "m3niri" "ipc" "call" "m3niri" "brightnessDown";
+    }
+}

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Cambia el fondo de pantalla de M3Niri.
+# Funciona aunque la copia por usuario sea antigua y no incluya `scripts/`.
+set -euo pipefail
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+USER_SCRIPT="$CONFIG_HOME/quickshell/m3niri/scripts/set-wallpaper.sh"
+SYSTEM_SCRIPT="/usr/share/barcoos/m3niri/scripts/set-wallpaper.sh"
+
+script="$USER_SCRIPT"
+if [[ ! -f "$script" ]]; then
+  script="$SYSTEM_SCRIPT"
+fi
+if [[ ! -f "$script" ]]; then
+  echo "BarcoOS: no se encontró scripts/set-wallpaper.sh en $USER_SCRIPT ni en $SYSTEM_SCRIPT." >&2
+  exit 1
+fi
+
+exec /usr/bin/env bash "$script" "$@"

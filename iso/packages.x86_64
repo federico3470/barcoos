@@ -1,0 +1,152 @@
+# Paquetes de la ISO BarcoOS.
+# Todo lo que esté aquí acaba inicialmente en el sistema instalado.
+# El script installer/target/barco-target-setup elimina después los paquetes
+# exclusivos del entorno live.
+
+# --- Base, kernel y firmware ---
+base
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+mkinitcpio
+mkinitcpio-archiso
+archlinux-keyring
+linux-firmware-marvell
+sof-firmware
+
+# --- Herramientas del sistema ---
+bash
+bash-completion
+nano
+vim
+less
+man-db
+man-pages
+sudo
+zstd
+tar
+gzip
+xz
+which
+lsb-release
+pacman-contrib
+reflector
+fastfetch
+htop
+git
+unzip
+zip
+p7zip
+
+# --- Red ---
+networkmanager
+wpa_supplicant
+wireless-regdb
+iw
+ethtool
+inetutils
+iproute2
+iputils
+
+# --- Audio y hardware ---
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+alsa-utils
+upower
+power-profiles-daemon
+bluez
+bluez-utils
+pciutils
+usbutils
+
+# --- Gráficos del sistema instalado ---
+mesa
+vulkan-intel
+vulkan-radeon
+intel-media-driver
+libva-mesa-driver
+libva-utils
+
+# --- Discos, cifrado y arranque ---
+btrfs-progs
+cryptsetup
+dosfstools
+e2fsprogs
+exfatprogs
+f2fs-tools
+gptfdisk
+grub
+efibootmgr
+syslinux
+jfsutils
+lvm2
+mdadm
+ntfs-3g
+parted
+xfsprogs
+
+# --- Escritorio Wayland BarcoOS / M3Niri ---
+niri
+quickshell
+greetd
+greetd-agreety
+qt6-wayland
+qt6-declarative
+qt6-svg
+qt6-5compat
+m3niri
+brightnessctl
+matugen
+swaybg
+
+# --- Utilidades del escritorio / integración ---
+xdg-utils
+xdg-user-dirs
+shared-mime-info
+desktop-file-utils
+hicolor-icon-theme
+polkit
+noto-fonts
+noto-fonts-emoji
+ttf-dejavu
+ttf-liberation
+
+# --- Tienda de aplicaciones ---
+flatpak
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+firefox
+barco-store
+barcoos-branding
+
+# --- Calamares y entorno gráfico mínimo del live ---
+calamares
+ckbcomp
+python-yaml
+python-jsonschema
+xorg-server
+xorg-xinit
+xorg-xset
+xorg-xsetroot
+xorg-setxkbmap
+xkeyboard-config
+xorg-xmessage
+xf86-input-libinput
+openbox
+xterm
+foot
+
+# --- Herramientas de instalación / live ---
+arch-install-scripts
+rsync
+squashfs-tools
+partclone
+
+# --- Máquinas virtuales ---
+qemu-guest-agent
+spice-vdagent
+open-vm-tools

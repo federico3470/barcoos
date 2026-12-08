@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Barco Shell
+Name[es]=Barco Shell
+Comment=Shell personalizado de BarcoOS
+Comment[es]=Shell personalizado de BarcoOS
+Exec=/usr/bin/barco-session
+TryExec=/usr/bin/barco-session
+Icon=barco-shell
+Terminal=false
+DesktopNames=BarcoShell

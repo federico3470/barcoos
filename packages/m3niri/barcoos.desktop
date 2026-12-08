@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=BarcoOS
+Comment=BarcoOS con el escritorio M3Niri
+Exec=barcoos-session
+Type=Application
+DesktopNames=BarcoOS;niri

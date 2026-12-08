@@ -1,0 +1,36 @@
+# Artefactos de compilación
+/out/
+/build/
+/work/
+*.iso
+*.iso.sha256
+*.sfs
+*.pkg.tar.zst
+*.pkg.tar.xz
+
+# Makepkg / paquetes
+src/
+pkg/
+packages/*/src/
+packages/*/pkg/
+packages/*/*.pkg.tar.zst
+packages/*/*.pkg.tar.xz
+repo/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secretos locales
+.env
+.env.*

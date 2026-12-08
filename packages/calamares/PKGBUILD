@@ -1,0 +1,108 @@
+# Maintainer: BarcoOS Project
+# Calamares 3.4.3 con los módulos QtWidgets, QML y Python que usa BarcoOS.
+# La versión de los repositorios de Arch no existe; se usa una compilación
+# propia para habilitar packagechooser y los módulos Python (unpackfs,
+# bootloader, grubcfg, initcpiocfg, localecfg, networkcfg, fstab, etc.).
+pkgname=calamares
+pkgver=3.4.3
+pkgrel=1
+pkgdesc="Distribution-independent installer framework (BarcoOS build)"
+url="https://calamares.io/"
+license=('GPL-3.0-or-later')
+arch=('x86_64')
+
+depends=(
+  'kcoreaddons'
+  'kpmcore'
+  'libpwquality'
+  'python'
+  'python-jsonschema'
+  'python-yaml'
+  'qt6-declarative'
+  'qt6-svg'
+  'qt6-translations'
+  'yaml-cpp'
+)
+makedepends=(
+  'extra-cmake-modules'
+  'libglvnd'
+  'ninja'
+  'python'
+  'qt6-tools'
+  'qt6-translations'
+)
+
+source=("$pkgname-$pkgver.tar.gz"::"https://codeberg.org/Calamares/calamares/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('144cbbf6bdcebfb21685950db4f0777218519df095f62f4aa392f28348110d18')
+
+build() {
+  # Se omiten módulos que no aplican a Arch/BarcoOS o que necesitan
+  # integraciones de otras distribuciones. packagechooser SÍ se compila.
+  local _skip_modules=(
+    dracut
+    dracutlukscfg
+    dummycpp
+    dummyprocess
+    dummypython
+    dummypythonqt
+    dummyqt
+    finishedq
+    initramfs
+    initramfscfg
+    interactiveterminal
+    keyboardq
+    localeq
+    notesqml
+    packagechooserq
+    services-openrc
+    summaryq
+    usersq
+    welcomeq
+  )
+
+  local _cmake_options=(
+    -B build
+    -S "$srcdir/$pkgname-$pkgver"
+    -G Ninja
+    -DCMAKE_BUILD_TYPE=Release
+    -DCMAKE_INSTALL_PREFIX=/usr
+    -DCMAKE_INSTALL_LIBDIR=lib
+    -DWITH_QT6=ON
+    -DWITH_PYTHON=ON
+    -DWITH_PYBIND11=ON
+    -DWITH_QML=ON
+    -DINSTALL_CONFIG=ON
+    -DINSTALL_POLKIT=OFF
+    -DINSTALL_COMPLETION=OFF
+    -DBUILD_APPDATA=OFF
+    -DBUILD_APPSTREAM=OFF
+    -DBUILD_CRASH_REPORTING=OFF
+    -DBUILD_TESTING=OFF
+    -DBUILD_SCHEMA_TESTING=OFF
+    -DSKIP_MODULES="${_skip_modules[*]}"
+    -DKDE_INSTALL_BINDIR=/usr/bin
+    -DKDE_INSTALL_SBINDIR=/usr/sbin
+    -DKDE_INSTALL_LIBDIR=/usr/lib
+    -DKDE_INSTALL_LIBEXECDIR=/usr/libexec
+    -DKDE_INSTALL_INCLUDEDIR=/usr/include
+    -DKDE_INSTALL_LOCALSTATEDIR=/var
+    -DKDE_INSTALL_SHAREDSTATEDIR=/usr/share
+    -DKDE_INSTALL_DATAROOTDIR=/usr/share
+    -DKDE_INSTALL_DATADIR=/usr/share
+    -DKDE_INSTALL_LOCALEDIR=/usr/share/locale
+    -DKDE_INSTALL_MANDIR=/usr/share/man
+    -DKDE_INSTALL_INFODIR=/usr/share/info
+    -DKDE_INSTALL_SYSCONFDIR=/etc
+    -Wno-dev
+  )
+
+  cmake "${_cmake_options[@]}"
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$srcdir/$pkgname-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE" 2>/dev/null || true
+}

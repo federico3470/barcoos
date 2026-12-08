@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Barco Store
+Name[es]=Barco Store
+GenericName=Tienda de aplicaciones
+GenericName[es]=Tienda de aplicaciones
+Comment=Instala aplicaciones Flatpak desde Flathub
+Comment[es]=Instala aplicaciones Flatpak desde Flathub
+Exec=barco-store
+Icon=barco-store
+Terminal=false
+StartupNotify=true
+Categories=System;PackageManager;
+Keywords=apps;flatpak;flathub;tienda;instalar;
+Keywords[es]=apps;aplicaciones;flatpak;flathub;tienda;instalar;

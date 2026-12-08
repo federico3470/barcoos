@@ -1,0 +1,24 @@
+#!/bin/sh
+# Actualiza el sistema dentro de un terminal con confirmación de sudo.
+set -u
+
+TERM_BIN=""
+for candidate in foot alacritty kitty xterm; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        TERM_BIN="$candidate"
+        break
+    fi
+done
+
+if [ -z "$TERM_BIN" ]; then
+    echo "BarcoOS: no hay ningún terminal instalado (probá foot)." >&2
+    exit 1
+fi
+
+CMD='sudo pacman -Syu; status=$?; printf "\n"; if [ "$status" -eq 0 ]; then printf "Sistema actualizado. Enter para cerrar."; else printf "La actualización terminó con errores (%s). Enter para cerrar." "$status"; fi; read _'
+
+case "$TERM_BIN" in
+    foot) exec foot -e sh -c "$CMD" ;;
+    alacritty | kitty) exec "$TERM_BIN" -e sh -c "$CMD" ;;
+    xterm) exec xterm -e sh -c "$CMD" ;;
+esac

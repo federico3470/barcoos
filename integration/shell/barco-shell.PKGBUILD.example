@@ -1,0 +1,38 @@
+# Plantilla de PKGBUILD para el shell personalizado de BarcoOS.
+# Sustituye las variables y las rutas por las de tu proyecto real.
+# Este archivo es un ejemplo: renómbralo a PKGBUILD dentro de
+# packages/barco-shell/ cuando tengas el código del shell.
+
+pkgname=barco-shell
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Shell personalizado de BarcoOS"
+arch=('x86_64')
+url="https://barcoos.org/"
+license=('MIT')
+depends=(
+  'xorg-server'
+  'xorg-xinit'
+  'xf86-input-libinput'
+  # Añade aquí las dependencias reales de tu shell.
+)
+options=('!strip')
+
+# Si el código está en este mismo repositorio, usa una ruta relativa:
+# source=("barco-shell")
+# Si está en un repositorio externo, usa la URL y su suma:
+# source=("$pkgname-$pkgver.tar.gz"::"https://…/$pkgname-$pkgver.tar.gz")
+source=()
+sha256sums=()
+
+package() {
+  # Ajusta estas rutas al contenido real del shell.
+  # install -Dm755 "$srcdir/barco-shell/barco-shell" \
+  #   "$pkgdir/usr/bin/barco-shell"
+  # install -Dm755 "$srcdir/barco-shell/barco-session" \
+  #   "$pkgdir/usr/bin/barco-session"
+  # install -Dm644 "$srcdir/barco-shell/barco-shell.desktop" \
+  #   "$pkgdir/usr/share/xsessions/barco-shell.desktop"
+
+  install -Dm644 /dev/null "$pkgdir/usr/share/barco-shell/.keep"
+}

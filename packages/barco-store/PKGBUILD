@@ -1,0 +1,37 @@
+# Maintainer: BarcoOS Project
+pkgname=barco-store
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Tienda de aplicaciones Flatpak de BarcoOS"
+arch=('any')
+url="https://barcoos.org/tienda/"
+license=('MIT')
+depends=('python' 'flatpak' 'xdg-utils' 'hicolor-icon-theme')
+optdepends=(
+  'firefox: abrir la tienda en el navegador'
+  'xdg-desktop-portal-gtk: integración con el escritorio'
+)
+
+check() {
+  ( cd "$startdir/../../store" && python -m unittest discover -s tests -t . -v )
+}
+
+package() {
+  local src="$startdir/../../store"
+  local lic="$startdir/../../LICENSE"
+
+  install -Dm755 "$src/barco-store" "$pkgdir/usr/bin/barco-store"
+
+  install -d "$pkgdir/usr/lib/barco-store"
+  cp -a "$src/barco_store" "$pkgdir/usr/lib/barco-store/"
+  find "$pkgdir/usr/lib/barco-store" -type d -name '__pycache__' -prune -exec rm -rf {} +
+  find "$pkgdir/usr/lib/barco-store" -type f -name '*.pyc' -delete
+
+  install -Dm644 "$src/barco-store.desktop" \
+    "$pkgdir/usr/share/applications/barco-store.desktop"
+  install -Dm644 "$src/barco-store.svg" \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/barco-store.svg"
+  install -Dm644 "$src/barco-store.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/barco-store.png"
+  install -Dm644 "$lic" "$pkgdir/usr/share/licenses/barco-store/LICENSE"
+}

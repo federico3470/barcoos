@@ -1,0 +1,54 @@
+name: Compilar ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    name: ArchISO en Arch Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Compilar dentro de Arch Linux
+        run: |
+          set -euo pipefail
+          docker run --rm --privileged \
+            -v "$PWD:/work" \
+            -w /work \
+            archlinux:base-devel bash -lc '
+              set -euo pipefail
+
+              pacman -Syu --noconfirm --needed archlinux-keyring
+              pacman -S --needed --noconfirm \
+                archiso grub syslinux dosfstools mtools libisoburn \
+                squashfs-tools git sudo python python-yaml python-jsonschema \
+                nodejs curl wget desktop-file-utils
+
+              useradd -m -G wheel builder
+              printf "builder ALL=(ALL) NOPASSWD: ALL\n" \
+                > /etc/sudoers.d/builder
+              chmod 0440 /etc/sudoers.d/builder
+
+              chown -R builder:builder /work
+              su - builder -c "cd /work && bash scripts/build.sh"
+            '
+
+      - name: Publicar la ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: barcoos-iso
+          path: |
+            out/*.iso
+            out/*.sha256
+          if-no-files-found: error
+          retention-days: 14

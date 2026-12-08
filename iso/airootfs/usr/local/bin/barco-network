@@ -1,0 +1,15 @@
+#!/bin/bash
+# Utilidad de red para el medio live (se puede abrir desde un TTY).
+set -u
+
+# El instalador gráfico arranca la red por su cuenta. En consola hacemos lo
+# mismo antes de abrir nmtui, para que la herramienta tenga algo que gestionar.
+if ! systemctl is-active --quiet systemd-resolved.service; then
+    systemctl start systemd-resolved.service >/dev/null 2>&1 || true
+fi
+if ! systemctl is-active --quiet NetworkManager.service; then
+    systemctl start NetworkManager.service >/dev/null 2>&1 || true
+fi
+
+ln -sfn /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf 2>/dev/null || true
+exec nmtui

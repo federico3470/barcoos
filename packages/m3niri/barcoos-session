@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Sesión Wayland oficial de BarcoOS: prepara la configuración y ejecuta niri.
+set -euo pipefail
+
+SYSTEM_SHELL="/usr/share/barcoos/m3niri"
+USER_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/m3niri"
+NIRI_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
+INCLUDE_LINE='include "/usr/share/barcoos/m3niri/niri/m3niri.kdl"'
+
+if [[ ! -f "$SYSTEM_SHELL/shell.qml" ]]; then
+  echo "BarcoOS: no se encuentra M3Niri en $SYSTEM_SHELL" >&2
+  exit 1
+fi
+
+for tool in niri qs; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "BarcoOS: falta '$tool' en PATH; no se puede iniciar la sesión gráfica." >&2
+    echo "Reinstala el paquete correspondiente: sudo pacman -S niri quickshell" >&2
+    exit 1
+  fi
+done
+
+mkdir -p "$(dirname "$USER_CONFIG")" "$(dirname "$NIRI_CONFIG")"
+# La copia permite que Quickshell use su selector estándar `-c m3niri`.
+if [[ ! -f "$USER_CONFIG/shell.qml" ]]; then
+  cp -a "$SYSTEM_SHELL/." "$USER_CONFIG/"
+fi
+
+# Crear una configuración mínima solo si el usuario aún no tiene una.
+if [[ ! -f "$NIRI_CONFIG" ]]; then
+  cat >"$NIRI_CONFIG" <<'KDL'
+input {
+    keyboard {
+        xkb {
+            layout "es"
+        }
+    }
+}
+KDL
+fi
+
+if ! grep -Fqx "$INCLUDE_LINE" "$NIRI_CONFIG"; then
+  printf '\n# Integración de escritorio BarcoOS / M3Niri\n%s\n' "$INCLUDE_LINE" >>"$NIRI_CONFIG"
+fi
+
+export XDG_CURRENT_DESKTOP="BarcoOS: niri"
+export XDG_SESSION_DESKTOP="barcoos"
+export XDG_SESSION_TYPE="wayland"
+exec niri "$@"

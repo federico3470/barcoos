@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="barco-token" content="__BARCO_TOKEN__">
+  <meta name="color-scheme" content="light">
+  <title>Barco Store · BarcoOS</title>
+  <link rel="icon" href="/static/store.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-mark" src="/static/store.svg" alt="" width="38" height="38">
+        <div class="brand-text">
+          <strong>Barco Store</strong>
+          <span>BarcoOS</span>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Secciones de la tienda" role="tablist">
+        <button class="tab is-active" type="button" data-tab="discover" role="tab" aria-selected="true">
+          Descubrir
+        </button>
+        <button class="tab" type="button" data-tab="installed" role="tab" aria-selected="false">
+          Instaladas <span class="tab-count" id="installed-count">0</span>
+        </button>
+        <button class="tab" type="button" data-tab="system" role="tab" aria-selected="false">
+          Sistema
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="search-trigger" type="button" id="palette-button" aria-label="Abrir el menú rápido">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span>Buscar</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="button button-primary button-compact" type="button" id="update-button">
+          Actualizar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Aplicaciones Flatpak · Flathub</p>
+        <h1 id="hero-title">Más apps para tu BarcoOS</h1>
+        <p class="hero-lead">
+          Instala software sin ensuciar el sistema base. Cada aplicación vive en su
+          propio espacio, se actualiza por separado y conserva sus permisos.
+        </p>
+        <div class="hero-actions">
+          <button class="button button-primary" type="button" id="featured-button">
+            Explorar destacadas
+          </button>
+          <a class="button button-glass" href="https://flathub.org" target="_blank" rel="noopener noreferrer">
+            Visitar Flathub
+          </a>
+        </div>
+        <ul class="hero-chips" aria-label="Ventajas">
+          <li>Sandbox</li>
+          <li>Actualizaciones propias</li>
+          <li>Sin dependencias rotas</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 250" role="presentation">
+          <defs>
+            <linearGradient id="heroSea" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#16a6a1" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#16a6a1" stop-opacity=".04"/>
+            </linearGradient>
+          </defs>
+          <circle id="hero-sun" cx="268" cy="66" r="34" fill="#f4b942"/>
+          <circle cx="268" cy="66" r="58" fill="none" stroke="#f4b942" stroke-opacity=".2" stroke-width="2"/>
+          <g id="hero-boat">
+            <path d="M174 38l0 112M174 52c34 16 56 46 62 92h-62z" fill="#f5fafc"/>
+            <path d="M166 64c-28 18-44 44-48 80h48z" fill="#b8e3e3"/>
+            <path d="M104 150h136l-20 30h-96z" fill="#f5fafc"/>
+          </g>
+          <path id="hero-wave-a" d="M76 196c26-12 48-12 72 0s46 12 72 0 46-12 72 0" fill="none" stroke="#7fd4cf" stroke-width="7" stroke-linecap="round"/>
+          <path id="hero-wave-b" d="M60 220c30-12 56-12 86 0s56 12 86 0 56-12 86 0" fill="none" stroke="#16a6a1" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>
+          <rect x="40" y="178" width="288" height="60" rx="18" fill="url(#heroSea)"/>
+        </svg>
+      </div>
+    </section>
+
+    <div class="notice hidden" id="flatpak-notice" role="status">
+      <strong>Flatpak no está disponible.</strong>
+      <span>Instálalo con <code>sudo pacman -S flatpak</code> y vuelve a abrir Barco Store.</span>
+    </div>
+
+    <section id="discover-view" aria-labelledby="catalog-title">
+      <div class="layout">
+        <aside class="sidebar" aria-label="Categorías">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="search" type="search" placeholder="Buscar aplicaciones…" autocomplete="off" aria-label="Buscar aplicaciones">
+          </div>
+          <nav class="category-list" id="category-list" aria-label="Filtrar por categoría"></nav>
+        </aside>
+
+        <div class="catalog">
+          <section class="featured-block" id="featured-block" aria-labelledby="featured-title">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Selección de BarcoOS</p>
+                <h2 id="featured-title">Destacadas</h2>
+              </div>
+              <span class="section-hint">Elegidas a mano</span>
+            </div>
+            <div class="app-grid app-grid-featured" id="featured-grid"></div>
+          </section>
+
+          <section aria-labelledby="catalog-title">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow" id="catalog-eyebrow">Todo el catálogo</p>
+                <h2 id="catalog-title">Aplicaciones</h2>
+              </div>
+              <span class="result-count" id="result-count"></span>
+            </div>
+            <div class="app-grid" id="apps-grid"></div>
+            <div class="empty-state hidden" id="empty-state">
+              <div class="empty-mark">⚓</div>
+              <h3>No encontramos aplicaciones</h3>
+              <p>Prueba con otra búsqueda o elige otra categoría.</p>
+              <button class="button button-ghost" type="button" id="clear-filters">Limpiar filtros</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="installed-view" class="hidden" aria-labelledby="installed-title">
+      <div class="section-head section-head-lg">
+        <div>
+          <p class="eyebrow">Tu equipo</p>
+          <h2 id="installed-title">Aplicaciones instaladas</h2>
+        </div>
+        <span class="result-count" id="installed-result-count"></span>
+      </div>
+      <div class="app-grid" id="installed-grid"></div>
+      <div class="empty-state hidden" id="installed-empty">
+        <div class="empty-mark">🪝</div>
+        <h3>Todavía no instalaste aplicaciones</h3>
+        <p>Explora el catálogo y añade las que necesites.</p>
+        <button class="button button-primary" type="button" id="discover-button">Descubrir aplicaciones</button>
+      </div>
+
+      <section class="extras-block hidden" id="extras-block" aria-labelledby="extras-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Fuera del catálogo</p>
+            <h2 id="extras-title">Otras aplicaciones Flatpak</h2>
+          </div>
+        </div>
+        <p class="section-note">Aplicaciones que ya estaban instaladas en el sistema y no forman parte de la selección de Barco Store.</p>
+        <div class="app-grid" id="extras-grid"></div>
+      </section>
+    </section>
+
+    <section id="system-view" class="hidden" aria-labelledby="system-title">
+      <div class="section-head section-head-lg">
+        <div>
+          <p class="eyebrow">Bienvenido a bordo</p>
+          <h2 id="system-title">Centro del sistema</h2>
+        </div>
+        <button class="button button-ghost button-small" type="button" id="system-refresh">Actualizar datos</button>
+      </div>
+
+      <div class="system-hero">
+        <div class="system-badge" aria-hidden="true">
+          <img src="/static/store.svg" alt="" width="64" height="64">
+        </div>
+        <div class="system-hero-copy">
+          <h3 id="system-os-name">BarcoOS</h3>
+          <p id="system-os-version">Navega libre</p>
+        </div>
+        <div class="system-pulse" aria-hidden="true"></div>
+      </div>
+
+      <div class="system-grid" id="system-grid"></div>
+
+      <div class="system-actions">
+        <button class="button button-primary" type="button" id="system-update">Actualizar aplicaciones</button>
+        <button class="button button-ghost" type="button" id="system-discover">Explorar catálogo</button>
+        <a class="button button-quiet" href="https://flathub.org" target="_blank" rel="noopener noreferrer">Abrir Flathub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Barco Store 1.0 · Aplicaciones desde <a href="https://flathub.org" target="_blank" rel="noopener noreferrer">Flathub</a></p>
+    <p>BarcoOS · Navega libre</p>
+  </footer>
+
+  <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="detail-name">
+    <div class="detail-body">
+      <button class="icon-button detail-close" type="button" id="detail-close" aria-label="Cerrar">×</button>
+      <div class="detail-head">
+        <div class="app-icon-wrap detail-icon-wrap" id="detail-icon-wrap">
+          <img id="detail-icon" alt="" width="88" height="88">
+        </div>
+        <div>
+          <p class="eyebrow" id="detail-category"></p>
+          <h2 id="detail-name"></h2>
+          <p class="detail-summary" id="detail-summary"></p>
+        </div>
+      </div>
+      <div class="detail-status" id="detail-status"></div>
+      <p class="detail-description" id="detail-description"></p>
+      <div class="detail-actions">
+        <button class="button button-primary" type="button" id="detail-action">Instalar</button>
+        <button class="button button-danger-ghost hidden" type="button" id="detail-remove">Desinstalar</button>
+        <button class="button button-quiet" type="button" id="detail-dismiss">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="palette-layer hidden" id="palette-layer" role="dialog" aria-modal="true" aria-label="Menú rápido">
+    <div class="palette" id="palette">
+      <div class="palette-input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="palette-input" type="text" placeholder="Buscar apps, categorías o acciones…" autocomplete="off" spellcheck="false" aria-label="Buscar en el menú rápido">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-list" id="palette-list" role="listbox" aria-label="Resultados"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navegar</span>
+        <span><kbd>↵</kbd> abrir</span>
+        <span><kbd>Ctrl</kbd><kbd>K</kbd> abrir o cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="job-panel hidden" id="job-panel" role="status" aria-live="polite">
+    <div class="job-head">
+      <span class="spinner" id="job-spinner" aria-hidden="true"></span>
+      <strong id="job-title">Trabajando…</strong>
+      <button class="icon-button" type="button" id="job-close" aria-label="Cerrar el panel">×</button>
+    </div>
+    <pre class="job-log" id="job-log"></pre>
+    <p class="job-error hidden" id="job-error"></p>
+  </div>
+
+  <div class="toast hidden" id="toast" role="alert"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

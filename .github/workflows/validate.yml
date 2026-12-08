@@ -1,0 +1,30 @@
+name: Validar
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Configuración y pruebas
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --user root
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar dependencias de validación
+        run: |
+          pacman -Syu --noconfirm --needed archlinux-keyring
+          pacman -S --needed --noconfirm \
+            python python-yaml nodejs shellcheck desktop-file-utils \
+            bash findutils grep sed
+
+      - name: Validar BarcoOS
+        run: bash scripts/validate.sh

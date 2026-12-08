@@ -1,0 +1,36 @@
+# Maintainer: BarcoOS Project
+pkgname=m3niri
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Shell Material 3 de BarcoOS basada en Quickshell y niri"
+arch=('any')
+license=('custom')
+depends=('quickshell' 'niri' 'pipewire' 'wireplumber' 'qt6-wayland'
+         'qt6-declarative' 'qt6-svg' 'qt6-m3shapes' 'fontconfig' 'greetd' 'greetd-agreety' 'upower')
+optdepends=(
+  'ttf-google-sans-flex: tipografía Google Sans Flex (AUR o instalación manual)'
+  'ttf-material-symbols-variable-git: iconos Material Symbols Rounded (AUR)'
+  'brightnessctl: control de brillo'
+  'networkmanager: control de Wi-Fi'
+  'bluez: control de Bluetooth'
+  'matugen: paletas dinámicas desde el fondo'
+  'swaybg: aplicación del fondo de pantalla'
+)
+
+package() {
+  local src="$startdir/../../m3niri"
+  install -d "$pkgdir/usr/share/barcoos/m3niri"
+  cp -a "$src/shell.qml" "$src/services" "$src/components" "$src/niri" "$src/scripts" \
+    "$pkgdir/usr/share/barcoos/m3niri/"
+
+  install -Dm755 "$startdir/barcoos-session" "$pkgdir/usr/bin/barcoos-session"
+  install -Dm755 "$startdir/barcoos-update" "$pkgdir/usr/bin/barcoos-update"
+  install -Dm755 "$startdir/m3niri-wallpaper" "$pkgdir/usr/bin/m3niri-wallpaper"
+  install -Dm644 "$startdir/barcoos.desktop" \
+    "$pkgdir/usr/share/wayland-sessions/barcoos.desktop"
+  install -Dm644 "$startdir/README.md" \
+    "$pkgdir/usr/share/doc/m3niri/README.md"
+  install -Dm644 "$startdir/greetd-config.toml" \
+    "$pkgdir/usr/share/barcoos/greetd-config.toml"
+  install -Dm644 "$startdir/LICENSE-M3NIRI" "$pkgdir/usr/share/licenses/m3niri/LICENSE"
+}

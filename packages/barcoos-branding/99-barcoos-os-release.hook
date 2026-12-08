@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Restaurando la identidad de BarcoOS...
+When = PostTransaction
+Exec = /usr/share/barcoos/apply

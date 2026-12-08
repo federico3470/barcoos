@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Lanzador de Barco Store.
+
+Abre la tienda en el navegador predeterminado. También puede ejecutarse desde
+una terminal con `barco-store --help`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+for candidate in (HERE, Path("/usr/lib/barco-store")):
+    if (candidate / "barco_store").is_dir():
+        sys.path.insert(0, str(candidate))
+        break
+else:
+    print(
+        "No se encuentra el paquete barco_store. Reinstala barco-store.",
+        file=sys.stderr,
+    )
+    raise SystemExit(1)
+
+from barco_store import __version__  # noqa: E402
+from barco_store.server import main  # noqa: E402
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="barco-store",
+        description="Tienda de aplicaciones Flatpak de BarcoOS.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=0,
+        help="Puerto local (por defecto, uno libre al azar).",
+    )
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="No abrir el navegador automáticamente.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version="Barco Store %s" % __version__,
+    )
+    return parser.parse_args()
+
+
+def main_cli() -> int:
+    args = parse_args()
+    if args.port < 0 or args.port > 65535:
+        print("Puerto no válido.", file=sys.stderr)
+        return 2
+    return main(port=args.port, open_browser=not args.no_browser)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main_cli())

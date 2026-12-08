@@ -1,0 +1,26 @@
+# Maintainer: BarcoOS Project
+# Paquete local: herramienta de conversión de mapas de teclado usada por
+# Calamares para la vista previa y la consola del sistema instalado.
+#
+# Se usa el tarball oficial del archivo de Debian en lugar del tarball
+# generado por Salsa, que puede devolver un desafío anti-bot. El tarball de
+# Debian extrae en console-setup/ y contiene Keyboard/ckbcomp.
+pkgname=ckbcomp
+pkgver=1.249
+pkgrel=1
+pkgdesc="Compile a XKB keyboard description to a keymap suitable for loadkeys or kbdcontrol"
+url="https://salsa.debian.org/installer-team/console-setup"
+license=('GPL-2.0-or-later')
+arch=('any')
+depends=('perl')
+makedepends=('curl')
+
+_pkgsrc="console-setup"
+source=("$_pkgsrc-$pkgver.tar.xz"::"https://deb.debian.org/debian/pool/main/c/console-setup/${_pkgsrc}_$pkgver.tar.xz")
+sha256sums=('2042e268b085ad900f2f9863715d67fadb95b8994554f10d407fc14f224b73ae')
+
+package() {
+  install -Dm755 "$srcdir/$_pkgsrc/Keyboard/ckbcomp" "$pkgdir/usr/bin/ckbcomp"
+  install -Dm644 "$srcdir/$_pkgsrc/debian/copyright" \
+    "$pkgdir/usr/share/licenses/$pkgname/copyright"
+}
